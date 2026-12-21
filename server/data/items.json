@@ -1,0 +1,5 @@
+[
+  { "id": 1, "name": "Laptop", "category": "Electronics", "price": 55000 },
+  { "id": 2, "name": "Office Chair", "category": "Furniture", "price": 7500 },
+  { "id": 3, "name": "Notebook", "category": "Stationery", "price": 60 }
+]
