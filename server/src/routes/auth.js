@@ -2,6 +2,7 @@ const router = require('express').Router();
 const jwt = require('jsonwebtoken');
 const db = require('../utils/db');
 const password = require('../utils/password');
+const auth = require('../middleware/auth');
 const { jwtSecret, jwtExpiresIn } = require('../config/env');
 
 router.post('/login', async (req, res) => {
@@ -19,6 +20,11 @@ router.post('/login', async (req, res) => {
   const profile = { id: user.id, username: user.username, name: user.name };
   const token = jwt.sign(profile, jwtSecret, { expiresIn: jwtExpiresIn });
   res.json({ token, user: profile });
+});
+
+router.get('/me', auth, (req, res) => {
+  const { id, username, name, exp } = req.user;
+  res.json({ id, username, name, expiresAt: new Date(exp * 1000).toISOString() });
 });
 
 module.exports = router;

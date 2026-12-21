@@ -3,41 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Node Client</title>
+  <title>Login</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <nav id="nav"></nav>
   <main>
     <section class="card">
-      <h2>Health</h2>
-      <p id="health">Not checked</p>
-      <button id="health-btn" type="button">Check health</button>
-    </section>
-
-    <section class="card" id="login-card">
       <h2>Login</h2>
       <form id="login-form">
         <input name="username" placeholder="Username" autocomplete="username" required>
         <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
         <button type="submit">Login</button>
       </form>
-      <p id="login-error" class="error"></p>
-    </section>
-
-    <section class="card" id="data-card" hidden>
-      <h2 id="welcome"></h2>
-      <button id="data-btn" type="button">Get data</button>
-      <button id="logout-btn" type="button">Logout</button>
-      <p id="data-error" class="error"></p>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <p id="error" class="error"></p>
     </section>
   </main>
 
   <script src="config.js"></script>
   <script src="api.js"></script>
-  <script src="app.js"></script>
+  <script src="common.js"></script>
+  <script src="pages/login.js"></script>
 </body>
 </html>

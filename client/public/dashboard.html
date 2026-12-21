@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <section class="card">
+      <h2>Health</h2>
+      <p id="health">Checking...</p>
+      <button id="health-btn" type="button">Check health</button>
+    </section>
+    <section class="card">
+      <h2>Summary</h2>
+      <p id="totals">Loading...</p>
+      <table>
+        <thead><tr><th>Category</th><th>Items</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="error" class="error"></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="common.js"></script>
+  <script src="pages/dashboard.js"></script>
+</body>
+</html>

@@ -31,10 +31,28 @@ On a fresh clone, copy `.env.example` to `.env` and set `JWT_SECRET`.
 | client | `PORT` | Web page port |
 | client | `API_URL` | API address as seen by the browser (required) |
 
+## Pages
+
+| Page | What it does |
+| --- | --- |
+| `index.html` | Login |
+| `dashboard.html` | Health check and item summary |
+| `items.html` | List, search, add and delete items |
+| `item.html?id=1` | View and edit one item |
+| `profile.html` | Logged-in user and session expiry |
+
 ## API
 
-| Method | Path | Auth | Description |
-| --- | --- | --- | --- |
-| GET | `/api/health` | none | Service status |
-| POST | `/api/auth/login` | none | Body `{ "username", "password" }`, returns a token |
-| GET | `/api/data` | `Authorization: Bearer <token>` | Items from `data/items.json` |
+All routes except health and login need `Authorization: Bearer <token>`.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Service status |
+| POST | `/api/auth/login` | Body `{ "username", "password" }`, returns a token |
+| GET | `/api/auth/me` | Logged-in user |
+| GET | `/api/stats` | Item totals and counts per category |
+| GET | `/api/data?search=` | List items |
+| GET | `/api/data/:id` | One item |
+| POST | `/api/data` | Add item, body `{ "name", "category", "price" }` |
+| PUT | `/api/data/:id` | Replace item, same body |
+| DELETE | `/api/data/:id` | Delete item |
