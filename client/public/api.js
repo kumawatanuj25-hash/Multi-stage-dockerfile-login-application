@@ -1,6 +1,7 @@
 const api = (() => {
-  async function request(path, { method = 'GET', body, token } = {}) {
+  async function request(path, { method = 'GET', body } = {}) {
     const headers = {};
+    const token = JSON.parse(sessionStorage.getItem('session') || 'null')?.token;
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -18,9 +19,17 @@ const api = (() => {
     return data;
   }
 
+  const item = (id) => `/api/data/${encodeURIComponent(id)}`;
+
   return {
     health: () => request('/api/health'),
     login: (username, password) => request('/api/auth/login', { method: 'POST', body: { username, password } }),
-    getData: (token) => request('/api/data', { token }),
+    me: () => request('/api/auth/me'),
+    stats: () => request('/api/stats'),
+    getItems: (search = '') => request(`/api/data?search=${encodeURIComponent(search)}`),
+    getItem: (id) => request(item(id)),
+    addItem: (body) => request('/api/data', { method: 'POST', body }),
+    updateItem: (id, body) => request(item(id), { method: 'PUT', body }),
+    deleteItem: (id) => request(item(id), { method: 'DELETE' }),
   };
 })();

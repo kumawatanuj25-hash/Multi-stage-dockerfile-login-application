@@ -10,6 +10,7 @@ app.use(express.json());
 app.use('/api/health', require('./routes/health'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/data', require('./routes/data'));
+app.use('/api/stats', require('./routes/stats'));
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 

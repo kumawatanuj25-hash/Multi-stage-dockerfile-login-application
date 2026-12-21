@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Items</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <section class="card">
+      <h2>Add item</h2>
+      <form id="add-form">
+        <input name="name" placeholder="Name" required>
+        <input name="category" placeholder="Category" required>
+        <input name="price" type="number" min="0" step="any" placeholder="Price" required>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Items</h2>
+      <form id="search-form">
+        <input name="search" placeholder="Search by name or category">
+        <button type="submit">Search</button>
+      </form>
+      <p id="error" class="error"></p>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="common.js"></script>
+  <script src="pages/items.js"></script>
+</body>
+</html>
