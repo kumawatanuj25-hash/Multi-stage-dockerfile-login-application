@@ -1,7 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "server", "runtimeExecutable": "node", "runtimeArgs": ["server/src/index.js"], "port": 5000 },
-    { "name": "client", "runtimeExecutable": "node", "runtimeArgs": ["client/server.js"], "port": 8080 }
-  ]
-}
