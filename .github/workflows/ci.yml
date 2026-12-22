@@ -55,7 +55,7 @@ jobs:
           tags: anuj2529/login-app-client:test
 
       - name: Scan Backend Image with Trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: anuj2529/login-app-server:test
           format: table
