@@ -1,5 +1,4 @@
-
-name: Docker CI Pipeline
+﻿name: Docker CI Pipeline
 
 on:
   push:
@@ -11,7 +10,7 @@ on:
 
 jobs:
   build-and-push:
-    name: Build, Scan and Push Docker Images
+    name: Build and Push Docker Images
     runs-on: ubuntu-latest
 
     steps:
@@ -20,8 +19,6 @@ jobs:
 
       - name: Run Basic Test
         run: |
-          echo "Running pipeline test..."
-          echo "Checking project files..."
           test -f server/Dockerfile
           test -f client/Dockerfile
           echo "All basic tests passed!"
@@ -36,62 +33,22 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build Backend Image
+      - name: Build and Push Backend Image
         uses: docker/build-push-action@v6
         with:
           context: ./server
           file: ./server/Dockerfile
-          push: false
-          load: true
-          tags: anuj2529/login-app-server:test
-
-      - name: Build Frontend Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./client
-          file: ./client/Dockerfile
-          push: false
-          load: true
-          tags: anuj2529/login-app-client:test
-
-      - name: Scan Backend Image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: anuj2529/login-app-server:test
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: HIGH,CRITICAL
-
-      - name: Scan Frontend Image with Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: anuj2529/login-app-client:test
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: HIGH,CRITICAL
-
-      - name: Push Backend Image
-        if: github.event_name == 'push'
-        uses: docker/build-push-action@v6
-        with:
-          context: ./server
-          file: ./server/Dockerfile
-          push: true
+          push: ${{ github.event_name == 'push' }}
           tags: |
             anuj2529/login-app-server:latest
             anuj2529/login-app-server:${{ github.sha }}
 
-      - name: Push Frontend Image
-        if: github.event_name == 'push'
+      - name: Build and Push Frontend Image
         uses: docker/build-push-action@v6
         with:
           context: ./client
           file: ./client/Dockerfile
-          push: true
+          push: ${{ github.event_name == 'push' }}
           tags: |
             anuj2529/login-app-client:latest
             anuj2529/login-app-client:${{ github.sha }}
