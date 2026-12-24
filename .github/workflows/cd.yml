@@ -1,0 +1,111 @@
+﻿name: Docker CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["Docker CI Pipeline"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Provision or Reuse EC2
+        run: bash infra/ec2_creation.sh
+
+      - name: Store JWT Secret
+        env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: |
+          aws ssm put-parameter \
+            --name "/login-app/JWT_SECRET" \
+            --type SecureString \
+            --value "$JWT_SECRET" \
+            --overwrite
+
+      - name: Wait for EC2 SSM
+        run: |
+          for i in {1..30}; do
+            STATUS=$(aws ssm describe-instance-information \
+              --filters "Key=InstanceIds,Values=$INSTANCE_ID" \
+              --query "InstanceInformationList[0].PingStatus" \
+              --output text)
+
+            if [ "$STATUS" = "Online" ]; then
+              echo "EC2 is online in SSM."
+              exit 0
+            fi
+
+            echo "Waiting for SSM... ($i/30)"
+            sleep 10
+          done
+
+          echo "EC2 did not become online in SSM."
+          exit 1
+
+      - name: Deploy Containers through SSM
+        run: |
+          DEPLOY_SCRIPT_B64=$(base64 -w 0 infra/deploy.sh)
+
+          REMOTE_COMMAND="echo '$DEPLOY_SCRIPT_B64' | base64 -d > /tmp/deploy.sh && chmod 700 /tmp/deploy.sh && IMAGE_TAG='$IMAGE_TAG' PUBLIC_IP='$PUBLIC_IP' bash /tmp/deploy.sh"
+
+          jq -n --arg command "$REMOTE_COMMAND" \
+            '{commands: [$command]}' > ssm-parameters.json
+
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --parameters file://ssm-parameters.json \
+            --query "Command.CommandId" \
+            --output text)
+
+          for i in {1..60}; do
+            STATUS=$(aws ssm get-command-invocation \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$INSTANCE_ID" \
+              --query "Status" \
+              --output text 2>/dev/null || true)
+
+            if [ "$STATUS" = "Success" ]; then
+              aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID" \
+                --query "StandardOutputContent" \
+                --output text
+              exit 0
+            fi
+
+            if [[ "$STATUS" =~ ^(Failed|TimedOut|Cancelled|Undeliverable|Terminated)$ ]]; then
+              aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "$INSTANCE_ID"
+              exit 1
+            fi
+
+            sleep 5
+          done
+
+          echo "Deployment command timed out."
+          exit 1
